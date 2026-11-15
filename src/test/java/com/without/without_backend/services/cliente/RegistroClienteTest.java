@@ -14,6 +14,7 @@ import com.without.without_backend.entities.usuario.Usuario;
 import com.without.without_backend.mappers.cliente.ClienteMapper;
 import com.without.without_backend.repositories.cliente.ClienteRepository;
 import com.without.without_backend.repositories.usuario.UsuarioRepository;
+import com.without.without_backend.repositories.TokenRepository;
 import com.without.without_backend.utils.RolesEnum;
 import com.without.without_backend.utils.Estado;
 
@@ -21,7 +22,8 @@ class RegistroClienteTest {
     private final ClienteRepository clientes = mock(ClienteRepository.class);
     private final UsuarioRepository usuarios = mock(UsuarioRepository.class);
     private final PasswordEncoder encoder = mock(PasswordEncoder.class);
-    private final ClienteService service = new ClienteService(clientes, usuarios, new ClienteMapper(), encoder);
+    private final TokenRepository tokens = mock(TokenRepository.class);
+    private final ClienteService service = new ClienteService(clientes, usuarios, new ClienteMapper(), encoder, tokens);
     private final ClienteCreateRequest request = new ClienteCreateRequest("20123456789", "Empresa de prueba", "Dirección", "999999999", "cliente@ejemplo.com", "Prueba1234*");
     @Test void registroPublicoCreaSoloClienteYEncriptaClave() {
         when(encoder.encode(request.contraseña())).thenReturn("clave-encriptada");

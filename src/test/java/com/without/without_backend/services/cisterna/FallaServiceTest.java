@@ -24,6 +24,7 @@ import com.without.without_backend.entities.trabajador.Tecnico;
 import com.without.without_backend.mappers.cisterna.FallaMapper;
 import com.without.without_backend.repositories.cisterna.CisternaRepository;
 import com.without.without_backend.repositories.cisterna.FallaRepository;
+import com.without.without_backend.repositories.cisterna.HistorialMantenimientoRepository;
 import com.without.without_backend.repositories.trabajador.TecnicoRepository;
 import com.without.without_backend.repositories.usuario.UsuarioRepository;
 import com.without.without_backend.utils.cisterna.EstadoFalla;
@@ -36,12 +37,13 @@ class FallaServiceTest {
     @Mock private CisternaRepository cisternaRepository;
     @Mock private TecnicoRepository tecnicoRepository;
     @Mock private UsuarioRepository usuarioRepository;
+    @Mock private HistorialMantenimientoRepository historialRepository;
     private FallaService service;
 
     @BeforeEach
     void prepararServicio() {
         service = new FallaService(repository, cisternaRepository, tecnicoRepository,
-            usuarioRepository, new FallaMapper());
+            usuarioRepository, new FallaMapper(), historialRepository);
     }
 
     @Test
@@ -54,6 +56,23 @@ class FallaServiceTest {
     @DisplayName("F02 - Normal: una falla en reparacion pasa a resuelta")
     void reparacionAvanzaAResuelta() {
         comprobarTransicionValida(EstadoFalla.EN_REPARACION, EstadoFalla.RESUELTA);
+    }
+
+    @Test
+    @DisplayName("F12 - Alternativo: no permite resolver una falla sin mantenimiento registrado")
+    void rechazaResolverSinMantenimiento() {
+        Falla falla = falla(EstadoFalla.EN_REPARACION);
+        when(repository.findById(20)).thenReturn(Optional.of(falla));
+        when(historialRepository.existsByFalla_IdFalla(20)).thenReturn(false);
+
+        var error = assertThrows(IllegalArgumentException.class,
+            () -> service.cambiarEstado(new CambiarEstadoFallaRequest(20, EstadoFalla.RESUELTA)));
+
+        assertAll(
+            () -> assertEquals("Registra el mantenimiento realizado antes de marcar la falla como resuelta", error.getMessage()),
+            () -> assertEquals(EstadoFalla.EN_REPARACION, falla.getEstado())
+        );
+        verify(repository, never()).save(any());
     }
 
     @Test
@@ -171,6 +190,8 @@ class FallaServiceTest {
     private void comprobarTransicionValida(EstadoFalla actual, EstadoFalla nuevo) {
         Falla falla = falla(actual);
         when(repository.findById(20)).thenReturn(Optional.of(falla));
+        // Regla de trazabilidad: para resolverla debe existir al menos un mantenimiento registrado.
+        if (nuevo == EstadoFalla.RESUELTA) when(historialRepository.existsByFalla_IdFalla(20)).thenReturn(true);
         when(repository.save(falla)).thenReturn(falla);
 
         var response = service.cambiarEstado(new CambiarEstadoFallaRequest(20, nuevo));
