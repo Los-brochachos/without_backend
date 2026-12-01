@@ -59,6 +59,23 @@ class FallaServiceTest {
     }
 
     @Test
+    @DisplayName("F12 - Alternativo: no permite resolver una falla sin mantenimiento registrado")
+    void rechazaResolverSinMantenimiento() {
+        Falla falla = falla(EstadoFalla.EN_REPARACION);
+        when(repository.findById(20)).thenReturn(Optional.of(falla));
+        when(historialRepository.existsByFalla_IdFalla(20)).thenReturn(false);
+
+        var error = assertThrows(IllegalArgumentException.class,
+            () -> service.cambiarEstado(new CambiarEstadoFallaRequest(20, EstadoFalla.RESUELTA)));
+
+        assertAll(
+            () -> assertEquals("Registra el mantenimiento realizado antes de marcar la falla como resuelta", error.getMessage()),
+            () -> assertEquals(EstadoFalla.EN_REPARACION, falla.getEstado())
+        );
+        verify(repository, never()).save(any());
+    }
+
+    @Test
     @DisplayName("F03 - Alternativo: no permite saltar de pendiente a resuelta")
     void rechazaSaltoDeEstado() {
         comprobarTransicionRechazada(EstadoFalla.PENDIENTE, EstadoFalla.RESUELTA);
@@ -166,21 +183,6 @@ class FallaServiceTest {
         verify(repository, never()).save(any());
     }
 
-    @Test
-    @DisplayName("F12 - Alternativo: no se resuelve una falla sin mantenimiento registrado")
-    void rechazaResolverSinHistorialDeMantenimiento() {
-        Falla falla = falla(EstadoFalla.EN_REPARACION);
-        when(repository.findById(20)).thenReturn(Optional.of(falla));
-        when(historialRepository.existsByFalla_IdFalla(20)).thenReturn(false);
-
-        var error = assertThrows(IllegalArgumentException.class,
-            () -> service.cambiarEstado(new CambiarEstadoFallaRequest(20, EstadoFalla.RESUELTA)));
-
-        assertEquals("Registra el mantenimiento realizado antes de marcar la falla como resuelta", error.getMessage());
-        assertEquals(EstadoFalla.EN_REPARACION, falla.getEstado());
-        verify(repository, never()).save(any());
-    }
-
     private FallaRequest solicitudCreacion() {
         return new FallaRequest("Fuga en valvula", LocalDateTime.of(2026, 10, 1, 9, 0), 3);
     }
@@ -188,11 +190,9 @@ class FallaServiceTest {
     private void comprobarTransicionValida(EstadoFalla actual, EstadoFalla nuevo) {
         Falla falla = falla(actual);
         when(repository.findById(20)).thenReturn(Optional.of(falla));
+        // Regla de trazabilidad: para resolverla debe existir al menos un mantenimiento registrado.
+        if (nuevo == EstadoFalla.RESUELTA) when(historialRepository.existsByFalla_IdFalla(20)).thenReturn(true);
         when(repository.save(falla)).thenReturn(falla);
-        // Para resolver una falla debe existir constancia de mantenimiento (trazabilidad).
-        if (nuevo == EstadoFalla.RESUELTA) {
-            when(historialRepository.existsByFalla_IdFalla(20)).thenReturn(true);
-        }
 
         var response = service.cambiarEstado(new CambiarEstadoFallaRequest(20, nuevo));
 
