@@ -4,9 +4,11 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.annotation.Order;
+import org.springframework.core.env.Environment;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,9 +39,14 @@ import lombok.extern.slf4j.Slf4j;
  * - Si la columna usuario.rol es un ENUM de MySQL creado antes de existir SUPERADMIN, la amplía
  *   (ddl-auto=update no modifica columnas existentes).
  * - No hay endpoint para crear SUPERADMIN: /trabajadores solo admite ADMIN y ANALISTA.
+ *
+ * Perfil dev: usa la cuenta y la contraseña de desarrollo.
+ * Perfil prod: SOLO crea la cuenta si se configuran application.bootstrap.superadmin-email y
+ * application.bootstrap.superadmin-password (variables BOOTSTRAP_SUPERADMIN_EMAIL / BOOTSTRAP_SUPERADMIN_PASSWORD,
+ * contraseña de al menos 12 caracteres). Nunca se usa la contraseña de desarrollo en producción.
  */
 @Component
-@Profile("dev")
+@Profile({"dev", "prod"})
 @Order(2)
 @RequiredArgsConstructor
 @Slf4j
@@ -51,21 +58,38 @@ public class SuperAdminInicializador implements CommandLineRunner {
     private final UsuarioRepository usuarios;
     private final PasswordEncoder passwordEncoder;
     private final EntityManager entityManager;
+    private final Environment environment;
+
+    @Value("${application.bootstrap.superadmin-email:}")
+    private String correoConfigurado;
+    @Value("${application.bootstrap.superadmin-password:}")
+    private String contrasenaConfigurada;
 
     @Override
     @Transactional
     public void run(String... args) {
+        boolean produccion = environment.matchesProfiles("prod");
+        String correo = correoConfigurado == null || correoConfigurado.isBlank()
+            ? CUENTA + "@without.example" : correoConfigurado.trim();
+        String contrasena = contrasenaConfigurada == null || contrasenaConfigurada.isBlank()
+            ? (produccion ? null : CONTRASENA_DESARROLLO) : contrasenaConfigurada;
+
         ampliarColumnaRol();
         Usuario superadmin = entityManager.createQuery("select u from Usuario u where u.rol = :rol", Usuario.class)
             .setParameter("rol", RolesEnum.SUPERADMIN).getResultStream().findFirst().orElse(null);
         if (superadmin == null) {
+            if (produccion && (contrasena == null || contrasena.length() < 12 || !correo.contains("@"))) {
+                log.warn("No existe SUPERADMIN y no se creo: configure BOOTSTRAP_SUPERADMIN_EMAIL y "
+                    + "BOOTSTRAP_SUPERADMIN_PASSWORD (minimo 12 caracteres).");
+                return;
+            }
             superadmin = usuarios.save(Usuario.builder()
-                .correo(CUENTA + "@without.example")
-                .contraseña(passwordEncoder.encode(CONTRASENA_DESARROLLO))
+                .correo(correo)
+                .contraseña(passwordEncoder.encode(contrasena))
                 .estado(Estado.ACTIVO)
                 .rol(RolesEnum.SUPERADMIN)
                 .build());
-            log.info("Cuenta SUPERADMIN creada: {}@without.example", CUENTA);
+            log.info("Cuenta SUPERADMIN creada: {}", correo);
         }
         crearPerfiles(superadmin);
     }
