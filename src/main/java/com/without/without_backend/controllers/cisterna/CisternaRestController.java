@@ -1,5 +1,12 @@
 package com.without.without_backend.controllers.cisterna;
 
+import com.without.without_backend.dto.comun.PaginaResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import org.springframework.web.bind.annotation.RequestParam;
+
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 
@@ -111,5 +118,26 @@ public class CisternaRestController {
         return ResponseEntity.ok(
                 service.eliminar(request)
         );
+    }
+
+    @Operation(summary = "Listar cisternas paginadas (todas)", description = "Roles: ADMIN, ANALISTA. q busca en N.º, nombre y placa.")
+    @ApiResponse(responseCode = "400", description = "pagina < 0 o tamanio fuera de 1..50", content = @Content)
+    @GetMapping("/paginado")
+    public ResponseEntity<PaginaResponse<CisternaResponse>> listarPaginado(
+            @Parameter(description = "Número de página, empieza en 0", example = "0") @RequestParam(defaultValue = "0") int pagina,
+            @Parameter(description = "Registros por página (1 a 50)", example = "10") @RequestParam(defaultValue = "10") int tamanio,
+            @Parameter(description = "Texto a buscar, sin distinguir mayúsculas ni tildes (opcional)") @RequestParam(required = false) String q,
+            @Parameter(description = "Filtrar por estado: ACTIVO o INACTIVO (opcional)") @RequestParam(required = false) String estado) {
+        return ResponseEntity.ok(service.listarPaginado(false, pagina, tamanio, q, estado));
+    }
+
+    @Operation(summary = "Listar cisternas activas paginadas", description = "Roles: ADMIN, ANALISTA, PROGRAMADOR, TECNICO. q busca en N.º, nombre y placa.")
+    @ApiResponse(responseCode = "400", description = "pagina < 0 o tamanio fuera de 1..50", content = @Content)
+    @GetMapping("/activas/paginado")
+    public ResponseEntity<PaginaResponse<CisternaResponse>> listarActivasPaginado(
+            @Parameter(description = "Número de página, empieza en 0", example = "0") @RequestParam(defaultValue = "0") int pagina,
+            @Parameter(description = "Registros por página (1 a 50)", example = "10") @RequestParam(defaultValue = "10") int tamanio,
+            @Parameter(description = "Texto a buscar, sin distinguir mayúsculas ni tildes (opcional)") @RequestParam(required = false) String q) {
+        return ResponseEntity.ok(service.listarPaginado(true, pagina, tamanio, q, null));
     }
 }

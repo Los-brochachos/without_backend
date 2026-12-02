@@ -67,8 +67,16 @@ public class PedidoService {
         /** ADMIN / ANALISTA / PROGRAMADOR: todos los pedidos, más recientes primero. */
         @Transactional(readOnly = true)
         public PaginaResponse<PedidoResponse> listarPaginado(int pagina, int tamanio, EstadoPedido estado) {
+                return listarPaginado(pagina, tamanio, estado, null);
+        }
+
+        /** Igual que el anterior, con búsqueda q (N.º de pedido, razón social del cliente o prioridad) resuelta en la base de datos. */
+        @Transactional(readOnly = true)
+        public PaginaResponse<PedidoResponse> listarPaginado(int pagina, int tamanio, EstadoPedido estado, String q) {
                 Pageable pageable = crearPaginacion(pagina, tamanio);
-                Page<Pedido> resultado = estado == null
+                Page<Pedido> resultado = q != null && !q.isBlank()
+                        ? pedidoRepository.buscarPaginado(null, estado, patronBusqueda(q), pageable)
+                        : estado == null
                         ? pedidoRepository.findAll(pageable)
                         : pedidoRepository.findByEstado(estado, pageable);
                 return PaginaResponse.de(resultado.map(pedidoMapper::toResponse));
@@ -78,12 +86,30 @@ public class PedidoService {
         @Transactional(readOnly = true)
         public PaginaResponse<PedidoResponse> listarMisPedidosPaginado(
                         String correo, int pagina, int tamanio, EstadoPedido estado) {
+                return listarMisPedidosPaginado(correo, pagina, tamanio, estado, null);
+        }
+
+        @Transactional(readOnly = true)
+        public PaginaResponse<PedidoResponse> listarMisPedidosPaginado(
+                        String correo, int pagina, int tamanio, EstadoPedido estado, String q) {
                 Pageable pageable = crearPaginacion(pagina, tamanio);
                 Integer idCliente = obtenerClientePorCorreo(correo).getIdCliente();
+                if (q != null && !q.isBlank()) {
+                        return PaginaResponse.de(pedidoRepository
+                                .buscarPaginado(idCliente, estado, patronBusqueda(q), pageable)
+                                .map(pedidoMapper::toResponse));
+                }
                 Page<Pedido> resultado = estado == null
                         ? pedidoRepository.findByClienteIdCliente(idCliente, pageable)
                         : pedidoRepository.findByClienteIdClienteAndEstado(idCliente, estado, pageable);
                 return PaginaResponse.de(resultado.map(pedidoMapper::toResponse));
+        }
+
+        /** Patrón LIKE en minúsculas; escapa % y _ para que se busquen literalmente. */
+        private static String patronBusqueda(String q) {
+                String texto = q.trim().toLowerCase(java.util.Locale.ROOT)
+                        .replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+                return "%" + texto + "%";
         }
 
         private Pageable crearPaginacion(int pagina, int tamanio) {

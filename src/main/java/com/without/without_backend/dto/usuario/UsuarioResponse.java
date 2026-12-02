@@ -7,5 +7,7 @@ public record UsuarioResponse(
     Integer idUsuario,
     String correo,
     Estado estado,
-    RolesEnum rol
+    RolesEnum rol,
+    /** Ruta de la foto de perfil en WebP o null. */
+    String fotoUrl
 ) {}

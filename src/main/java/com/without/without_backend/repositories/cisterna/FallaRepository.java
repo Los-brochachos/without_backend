@@ -13,5 +13,9 @@ public interface FallaRepository extends JpaRepository<Falla, Integer>{
 
     @Override
     @EntityGraph(attributePaths = {"cisterna", "tecnico"})
-    List<Falla> findAll();  
+    List<Falla> findAll();
+
+    /** Analítica: fallas reportadas en el rango. */
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"cisterna", "tecnico", "tecnico.trabajador"})
+    List<Falla> findByFechaHoraGreaterThanEqualAndFechaHoraLessThan(java.time.LocalDateTime desde, java.time.LocalDateTime hasta);
 }

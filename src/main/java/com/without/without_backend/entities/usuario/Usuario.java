@@ -118,4 +118,8 @@ public class Usuario implements UserDetails {
     public boolean isEnabled() {
         return estado == Estado.ACTIVO;
     }
+
+    /** Foto de perfil (id de la tabla imagen, ya en WebP). Null si no tiene. */
+    @Column(length = 36)
+    private String idFoto;
 }

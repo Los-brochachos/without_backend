@@ -1,5 +1,7 @@
 package com.without.without_backend.mappers.usuario;
 
+import com.without.without_backend.utils.ImagenUrls;
+
 import org.springframework.stereotype.Component;
 
 import com.without.without_backend.dto.usuario.UsuarioResponse;
@@ -14,7 +16,8 @@ public class UsuarioMapper {
                 usuario.getIdUsuario(),
                 usuario.getCorreo(),
                 usuario.getEstado(),
-                usuario.getRol()
+                usuario.getRol(),
+                ImagenUrls.de(usuario.getIdFoto())
         );
     }
 }

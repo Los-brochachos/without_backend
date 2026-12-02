@@ -74,9 +74,11 @@ public class PedidoRestController {
             @Parameter(description = "Registros por página (1 a 50)", example = "10")
             @RequestParam(defaultValue = "10") int tamanio,
             @Parameter(description = "Filtrar por estado del pedido (opcional)")
-            @RequestParam(required = false) EstadoPedido estado) {
+            @RequestParam(required = false) EstadoPedido estado,
+            @Parameter(description = "Buscar por N.º de pedido, razón social del cliente o prioridad (opcional)")
+            @RequestParam(required = false) String q) {
 
-        return ResponseEntity.ok(service.listarPaginado(pagina, tamanio, estado));
+        return ResponseEntity.ok(service.listarPaginado(pagina, tamanio, estado, q));
     }
 
     @Operation(summary = "Listar mis pedidos paginados",
@@ -92,10 +94,12 @@ public class PedidoRestController {
             @Parameter(description = "Registros por página (1 a 50)", example = "10")
             @RequestParam(defaultValue = "10") int tamanio,
             @Parameter(description = "Filtrar por estado del pedido (opcional)")
-            @RequestParam(required = false) EstadoPedido estado) {
+            @RequestParam(required = false) EstadoPedido estado,
+            @Parameter(description = "Buscar por N.º de pedido, razón social del cliente o prioridad (opcional)")
+            @RequestParam(required = false) String q) {
 
         return ResponseEntity.ok(
-                service.listarMisPedidosPaginado(authentication.getName(), pagina, tamanio, estado));
+                service.listarMisPedidosPaginado(authentication.getName(), pagina, tamanio, estado, q));
     }
 
     @Operation(summary = "Listar mis pedidos (sin paginar)", description = "Rol: CLIENTE.")

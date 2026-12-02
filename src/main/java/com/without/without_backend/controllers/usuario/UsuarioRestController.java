@@ -1,5 +1,12 @@
 package com.without.without_backend.controllers.usuario;
 
+import com.without.without_backend.dto.comun.PaginaResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import org.springframework.web.bind.annotation.RequestParam;
+
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 
@@ -101,5 +108,17 @@ public class UsuarioRestController {
         estadoCuenta.cambiarEstado(id, true, authentication.getName());
 
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Listar cuentas paginadas", description = "Roles: ADMIN, ANALISTA. q busca en N.º y correo. Filtros opcionales de estado y rol.")
+    @ApiResponse(responseCode = "400", description = "pagina < 0 o tamanio fuera de 1..50", content = @Content)
+    @GetMapping("/paginado")
+    public ResponseEntity<PaginaResponse<UsuarioResponse>> listarPaginado(
+            @Parameter(description = "Número de página, empieza en 0", example = "0") @RequestParam(defaultValue = "0") int pagina,
+            @Parameter(description = "Registros por página (1 a 50)", example = "10") @RequestParam(defaultValue = "10") int tamanio,
+            @Parameter(description = "Texto a buscar, sin distinguir mayúsculas ni tildes (opcional)") @RequestParam(required = false) String q,
+            @Parameter(description = "Filtrar por estado: ACTIVO o INACTIVO (opcional)") @RequestParam(required = false) String estado,
+            @Parameter(description = "Filtrar por rol (opcional)") @RequestParam(required = false) String rol) {
+        return ResponseEntity.ok(service.listarPaginado(pagina, tamanio, q, estado, rol));
     }
 }

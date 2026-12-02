@@ -1,5 +1,7 @@
 package com.without.without_backend.services.pedido;
 
+import com.without.without_backend.dto.pedido.producto.ProductoPublicoResponse;
+
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -14,6 +16,8 @@ import com.without.without_backend.mappers.pedido.ProductoMapper;
 import com.without.without_backend.repositories.pedido.ProductoRepository;
 import com.without.without_backend.utils.Estado;
 
+import com.without.without_backend.dto.comun.PaginaResponse;
+import com.without.without_backend.utils.Paginador;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -133,5 +137,20 @@ public class ProductoService {
         producto.setEstado(Estado.INACTIVO);
 
         productoRepository.save(producto);
+    }
+
+    /** Catálogo paginado (todos o solo activos). q busca en nombre, tipo de gas y unidad de medida. */
+    @Transactional(readOnly = true)
+    public PaginaResponse<ProductoResponse> listarPaginado(boolean soloActivos, int pagina, int tamanio, String q, String estado) {
+        return Paginador.paginar(soloActivos ? listarActivos() : listarTodos(), pagina, tamanio, p -> Paginador.mismoValor(estado, p.estado())
+            && Paginador.coincide(q, p.nombre(), p.tipoGas(), p.unidadMedida()));
+    }
+
+    /** Página pública de Productos: solo activos, sin precio. */
+    @Transactional(readOnly = true)
+    public List<ProductoPublicoResponse> catalogoPublico() {
+        return listarActivos().stream()
+            .map(p -> new ProductoPublicoResponse(p.idProducto(), p.nombre(), p.tipoGas(), p.unidadMedida(), p.imagenUrl()))
+            .toList();
     }
 }

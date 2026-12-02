@@ -28,6 +28,8 @@ import com.without.without_backend.utils.atencion.EstadoAtencion;
 import com.without.without_backend.utils.pedido.EstadoPedido;
 
 import jakarta.transaction.Transactional;
+import com.without.without_backend.dto.comun.PaginaResponse;
+import com.without.without_backend.utils.Paginador;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -320,4 +322,11 @@ public class AtencionService {
 
                 return mapper.toDto(actualizada);
         }
+
+    /** Atenciones paginadas. q busca en N.º de atención y de pedido, cliente, conductor y cisterna. */
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public PaginaResponse<AtencionResponse> listarPaginado(int pagina, int tamanio, String q, String estado) {
+        return Paginador.paginar(listar(), pagina, tamanio, a -> Paginador.mismoValor(estado, a.estado())
+            && Paginador.coincide(q, a.idAtencion(), a.idPedido(), a.razonSocial(), a.nombreConductor(), a.cisterna()));
+    }
 }

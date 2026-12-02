@@ -2,6 +2,8 @@ package com.without.without_backend.mappers.pedido;
 
 import org.springframework.stereotype.Component;
 
+import com.without.without_backend.utils.ImagenUrls;
+
 import com.without.without_backend.dto.pedido.producto.ProductoCreateRequest;
 import com.without.without_backend.dto.pedido.producto.ProductoResponse;
 import com.without.without_backend.entities.pedido.Producto;
@@ -27,7 +29,8 @@ public class ProductoMapper {
                 producto.getTipoGas(),
                 producto.getUnidadMedida(),
                 producto.getPrecioUnitario(),
-                producto.getEstado()
+                producto.getEstado(),
+                ImagenUrls.de(producto.getIdImagen())
         );
     }
 }

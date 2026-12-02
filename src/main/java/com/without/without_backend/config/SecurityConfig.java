@@ -81,10 +81,21 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/auth/logout").permitAll()
                 .requestMatchers("/prueba/**").permitAll()
 
-                // DOCUMENTACION SWAGGER / OPENAPI (solo lectura; se desactiva en prod)
+                // DOCUMENTACION SWAGGER / OPENAPI (solo lectura; publica tambien en prod para la evaluacion)
                 .requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**")
                     .permitAll()
 
+                // IMAGENES (WebP). GET publico: las etiquetas <img> no envian el JWT; el id es un UUID no adivinable.
+                .requestMatchers(HttpMethod.GET, "/api/v1/imagenes/*").permitAll()
+                // Catálogo público de la página Productos (activos, sin precio).
+                .requestMatchers(HttpMethod.GET, "/api/v1/productos/publicos").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/productos/*/imagen").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/productos/*/imagen").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/v1/usuarios/me/foto").authenticated()
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/usuarios/me/foto").authenticated()
+
+                // ANALITICA (solo lectura de indicadores)
+                .requestMatchers(HttpMethod.GET, "/api/v1/analitica/**").hasAnyRole("ADMIN", "ANALISTA")
 
                 // ========================================================
                 // USUARIOS
@@ -95,7 +106,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PATCH, "/api/v1/usuarios/me")
                     .authenticated()
                 // Listar usuarios
-                .requestMatchers(HttpMethod.GET, "/api/v1/usuarios")
+                .requestMatchers(HttpMethod.GET, "/api/v1/usuarios", "/api/v1/usuarios/paginado")
                     .hasAnyRole("ADMIN", "ANALISTA")
                 // Consultar usuario por ID
                 .requestMatchers(HttpMethod.GET, "/api/v1/usuarios/*")
@@ -122,7 +133,7 @@ public class SecurityConfig {
                     .hasAnyRole("ADMIN", "ANALISTA")
 
                 // Listar conductores activos
-                .requestMatchers(HttpMethod.GET, "/api/v1/conductores/activos")
+                .requestMatchers(HttpMethod.GET, "/api/v1/conductores/activos", "/api/v1/conductores/activos/paginado")
                     .hasAnyRole("ADMIN", "ANALISTA", "PROGRAMADOR")
 
                 // Buscar conductor por ID
@@ -234,7 +245,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PATCH, "/api/v1/trabajadores/*/activar")
                     .hasRole("ADMIN")
 
-                .requestMatchers(HttpMethod.GET, "/api/v1/trabajadores")
+                .requestMatchers(HttpMethod.GET, "/api/v1/trabajadores", "/api/v1/trabajadores/paginado")
                     .hasAnyRole("ADMIN", "ANALISTA")
 
                 .requestMatchers(HttpMethod.GET, "/api/v1/trabajadores/activos")
@@ -271,7 +282,7 @@ public class SecurityConfig {
                     .hasRole("CLIENTE")
 
                 // Listar todos los clientes
-                .requestMatchers(HttpMethod.GET, "/api/v1/clientes")
+                .requestMatchers(HttpMethod.GET, "/api/v1/clientes", "/api/v1/clientes/paginado")
                     .hasAnyRole("ADMIN", "ANALISTA")
 
                 // Listar clientes activos
@@ -373,12 +384,12 @@ public class SecurityConfig {
                 // PRODUCTO
                 // ADMIN / ANALISTA:
                 // listar todos los productos
-                .requestMatchers(HttpMethod.GET,"/api/v1/productos")
+                .requestMatchers(HttpMethod.GET,"/api/v1/productos", "/api/v1/productos/paginado")
                     .hasAnyRole("ADMIN", "ANALISTA")
 
                 // ADMIN / ANALISTA / PROGRAMADOR / CLIENTE:
                 // listar productos activos disponibles
-                .requestMatchers(HttpMethod.GET,"/api/v1/productos/activos")
+                .requestMatchers(HttpMethod.GET,"/api/v1/productos/activos", "/api/v1/productos/activos/paginado")
                     .hasAnyRole("ADMIN", "ANALISTA", "PROGRAMADOR", "CLIENTE")
 
                 // ADMIN / ANALISTA:
@@ -424,10 +435,10 @@ public class SecurityConfig {
 
                 // =========================================================
                 // CISTERNA
-                .requestMatchers(HttpMethod.GET,"/api/v1/cisternas")
+                .requestMatchers(HttpMethod.GET,"/api/v1/cisternas", "/api/v1/cisternas/paginado")
                     .hasAnyRole("ADMIN", "ANALISTA")
 
-                .requestMatchers(HttpMethod.GET,"/api/v1/cisternas/activas")
+                .requestMatchers(HttpMethod.GET,"/api/v1/cisternas/activas", "/api/v1/cisternas/activas/paginado")
                     .hasAnyRole("ADMIN", "ANALISTA", "PROGRAMADOR", "TECNICO")
 
                 .requestMatchers(HttpMethod.GET,"/api/v1/cisternas/placa/*")
@@ -455,7 +466,7 @@ public class SecurityConfig {
 
                 // =========================================================
                 // FALLA
-                .requestMatchers(HttpMethod.GET, "/api/v1/fallas")
+                .requestMatchers(HttpMethod.GET, "/api/v1/fallas", "/api/v1/fallas/paginado", "/api/v1/fallas/resumen")
                     .hasAnyRole("ADMIN", "ANALISTA", "TECNICO")
 
                 .requestMatchers(HttpMethod.GET, "/api/v1/fallas/cisterna/*")
@@ -471,7 +482,7 @@ public class SecurityConfig {
 
                 // =========================================================
                 // HISTORIAL MANTENIMIENTO
-                .requestMatchers(HttpMethod.GET, "/api/v1/historial")
+                .requestMatchers(HttpMethod.GET, "/api/v1/historial", "/api/v1/historial/paginado")
                     .hasAnyRole("ADMIN", "ANALISTA", "TECNICO")
 
                 .requestMatchers(HttpMethod.GET, "/api/v1/historial/cisterna/*")
@@ -496,7 +507,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/atenciones/mis-atenciones")
                     .hasRole("CLIENTE")
 
-                .requestMatchers(HttpMethod.GET, "/api/v1/atenciones")
+                .requestMatchers(HttpMethod.GET, "/api/v1/atenciones", "/api/v1/atenciones/paginado")
                     .hasAnyRole("ADMIN", "ANALISTA", "PROGRAMADOR", "TECNICO")
 
                 .requestMatchers(HttpMethod.GET, "/api/v1/atenciones/estado")

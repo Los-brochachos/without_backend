@@ -46,4 +46,8 @@ public class Producto {
     @Enumerated (EnumType.STRING)
     @Column(nullable = false, length = 20)
     private Estado estado;
+
+    /** Foto del producto (id de la tabla imagen, ya en WebP). Null si no tiene. */
+    @Column(length = 36)
+    private String idImagen;
 }

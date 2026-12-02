@@ -1,5 +1,10 @@
 package com.without.without_backend.controllers.cliente;
 
+import com.without.without_backend.dto.comun.PaginaResponse;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import org.springframework.web.bind.annotation.RequestParam;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
@@ -135,5 +140,16 @@ public class ClienteRestController {
         return ResponseEntity
                 .noContent()
                 .build();
+    }
+
+    @Operation(summary = "Listar clientes paginados", description = "Roles: ADMIN, ANALISTA. q busca en N.º, razón social, RUC, correo, teléfono y dirección.")
+    @ApiResponse(responseCode = "400", description = "pagina < 0 o tamanio fuera de 1..50", content = @Content)
+    @GetMapping("/paginado")
+    public ResponseEntity<PaginaResponse<ClienteResponse>> listarPaginado(
+            @Parameter(description = "Número de página, empieza en 0", example = "0") @RequestParam(defaultValue = "0") int pagina,
+            @Parameter(description = "Registros por página (1 a 50)", example = "10") @RequestParam(defaultValue = "10") int tamanio,
+            @Parameter(description = "Texto a buscar, sin distinguir mayúsculas ni tildes (opcional)") @RequestParam(required = false) String q,
+            @Parameter(description = "Filtrar por estado: ACTIVO o INACTIVO (opcional)") @RequestParam(required = false) String estado) {
+        return ResponseEntity.ok(clienteS.listarPaginado(pagina, tamanio, q, estado));
     }
 }

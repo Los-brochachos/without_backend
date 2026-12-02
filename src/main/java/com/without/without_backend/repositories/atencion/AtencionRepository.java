@@ -31,4 +31,8 @@ public interface AtencionRepository extends JpaRepository<Atencion, Integer> {
     List<Atencion> findByCisterna_IdCisterna(Integer idCisterna);
 
     List<Atencion> findByProgramador_IdTrabajador(Integer idTrabajador);
+
+    /** Analítica: atenciones programadas en el rango. */
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"conductor", "conductor.trabajador", "cisterna"})
+    List<Atencion> findByFechaInicioProgramadaGreaterThanEqualAndFechaInicioProgramadaLessThan(java.time.LocalDateTime desde, java.time.LocalDateTime hasta);
 }

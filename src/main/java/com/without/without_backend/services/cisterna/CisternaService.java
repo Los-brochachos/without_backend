@@ -15,6 +15,8 @@ import com.without.without_backend.repositories.cisterna.CisternaRepository;
 import com.without.without_backend.utils.Estado;
 
 import jakarta.transaction.Transactional;
+import com.without.without_backend.dto.comun.PaginaResponse;
+import com.without.without_backend.utils.Paginador;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -172,5 +174,12 @@ public class CisternaService {
         Cisterna actualizada = repository.save(cisterna);
 
         return mapper.toDto(actualizada);
+    }
+
+    /** Cisternas paginadas (todas o solo activas). q busca en N.º, nombre y placa. */
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public PaginaResponse<CisternaResponse> listarPaginado(boolean soloActivas, int pagina, int tamanio, String q, String estado) {
+        return Paginador.paginar(soloActivas ? listarActivas() : listar(), pagina, tamanio, c -> Paginador.mismoValor(estado, c.estado())
+            && Paginador.coincide(q, c.idCisterna(), c.nombre(), c.placa()));
     }
 }

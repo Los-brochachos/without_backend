@@ -13,4 +13,6 @@ public interface SeguimientoPedidoRepository
             Integer idPedido
     );
 
+    /** Analítica: historial de estados de los pedidos registrados en un rango. */
+    List<SeguimientoPedido> findByPedidoFechaRegistroBetweenOrderByFechaHoraAsc(java.time.LocalDate desde, java.time.LocalDate hasta);
 }

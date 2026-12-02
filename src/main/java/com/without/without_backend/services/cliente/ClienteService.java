@@ -21,6 +21,8 @@ import com.without.without_backend.utils.RolesEnum;
 import com.without.without_backend.utils.auth.RegisterResponse;
 
 import jakarta.transaction.Transactional;
+import com.without.without_backend.dto.comun.PaginaResponse;
+import com.without.without_backend.utils.Paginador;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -263,5 +265,12 @@ public class ClienteService {
         clienteRepository.save(cliente);
 
         return clienteMapper.toDto(cliente);
+    }
+
+    /** ADMIN/ANALISTA: clientes paginados. q busca en N.º, razón social, RUC, correo, teléfono y dirección. */
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public PaginaResponse<ClienteResponse> listarPaginado(int pagina, int tamanio, String q, String estado) {
+        return Paginador.paginar(listarClientesTodos(), pagina, tamanio, c -> Paginador.mismoValor(estado, c.estado())
+            && Paginador.coincide(q, c.idCliente(), c.razonSocial(), c.ruc(), c.correo(), c.telefono(), c.direccion()));
     }
 }

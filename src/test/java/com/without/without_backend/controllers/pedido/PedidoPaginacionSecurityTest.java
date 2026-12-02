@@ -73,19 +73,19 @@ class PedidoPaginacionSecurityTest {
     @ParameterizedTest
     @ValueSource(strings = {"ADMIN", "ANALISTA", "PROGRAMADOR"})
     void rolesDeGestionConsultanPaginado(String rol) throws Exception {
-        when(service.listarPaginado(2, 5, EstadoPedido.RECIBIDO)).thenReturn(vacia());
+        when(service.listarPaginado(2, 5, EstadoPedido.RECIBIDO, null)).thenReturn(vacia());
         mvc.perform(get(URL).param("pagina", "2").param("tamanio", "5").param("estado", "RECIBIDO")
                 .with(user("staff@example.test").roles(rol)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.contenido").isArray())
             .andExpect(jsonPath("$.totalPaginas").value(0));
-        verify(service).listarPaginado(2, 5, EstadoPedido.RECIBIDO);
+        verify(service).listarPaginado(2, 5, EstadoPedido.RECIBIDO, null);
     }
 
     @Test void valoresPorDefectoSonPagina0Tamanio10() throws Exception {
-        when(service.listarPaginado(0, 10, null)).thenReturn(vacia());
+        when(service.listarPaginado(0, 10, null, null)).thenReturn(vacia());
         mvc.perform(get(URL).with(user("a@example.test").roles("ADMIN"))).andExpect(status().isOk());
-        verify(service).listarPaginado(0, 10, null);
+        verify(service).listarPaginado(0, 10, null, null);
     }
 
     @ParameterizedTest
@@ -96,10 +96,10 @@ class PedidoPaginacionSecurityTest {
     }
 
     @Test void clienteUsaCorreoDeLaSesion() throws Exception {
-        when(service.listarMisPedidosPaginado(CORREO, 0, 10, null)).thenReturn(vacia());
+        when(service.listarMisPedidosPaginado(CORREO, 0, 10, null, null)).thenReturn(vacia());
         mvc.perform(get(URL_CLIENTE).param("correo", "otro@example.test").with(user(CORREO).roles("CLIENTE")))
             .andExpect(status().isOk());
-        verify(service).listarMisPedidosPaginado(CORREO, 0, 10, null);
+        verify(service).listarMisPedidosPaginado(CORREO, 0, 10, null, null);
     }
 
     @Test void staffNoUsaPaginadoDeCliente() throws Exception {
@@ -137,7 +137,7 @@ class PedidoPaginacionSecurityTest {
     }
 
     @Test void parametrosInvalidosResponden400() throws Exception {
-        when(service.listarPaginado(anyInt(), eq(500), any()))
+        when(service.listarPaginado(anyInt(), eq(500), any(), any()))
             .thenThrow(new IllegalArgumentException("El tamaño de página debe estar entre 1 y 50"));
         mvc.perform(get(URL).param("tamanio", "500").with(user("a@example.test").roles("ADMIN")))
             .andExpect(status().isBadRequest())

@@ -52,4 +52,8 @@ public interface HistorialMantenimientoRepository extends JpaRepository<Historia
 
     /** Indica si la falla tiene al menos un mantenimiento registrado (requisito para resolverla). */
     boolean existsByFalla_IdFalla(Integer idFalla);
+
+    /** Analítica: mantenimientos de las fallas reportadas en el rango. */
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"falla", "falla.cisterna"})
+    List<HistorialMantenimiento> findByFalla_FechaHoraGreaterThanEqualAndFalla_FechaHoraLessThan(java.time.LocalDateTime desde, java.time.LocalDateTime hasta);
 }

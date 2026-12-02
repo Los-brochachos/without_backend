@@ -18,6 +18,8 @@ import com.without.without_backend.repositories.usuario.UsuarioRepository;
 import com.without.without_backend.repositories.TokenRepository;
 import com.without.without_backend.utils.Estado;
 
+import com.without.without_backend.dto.comun.PaginaResponse;
+import com.without.without_backend.utils.Paginador;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -117,5 +119,12 @@ public class UsuarioService implements UserDetailsService {
         Usuario usuario = repository.findByCorreo(correo).orElseThrow(() -> new NoSuchElementException("Usuario no encontrado"));
         return mapper.toResponse(usuario);
 
+    }
+
+    /** ADMIN/ANALISTA: cuentas paginadas. q busca en N.º y correo; filtros opcionales de estado y rol. */
+    @Transactional(readOnly = true)
+    public PaginaResponse<UsuarioResponse> listarPaginado(int pagina, int tamanio, String q, String estado, String rol) {
+        return Paginador.paginar(findAll(), pagina, tamanio, u -> Paginador.mismoValor(estado, u.estado())
+            && Paginador.mismoValor(rol, u.rol()) && Paginador.coincide(q, u.idUsuario(), u.correo()));
     }
 }

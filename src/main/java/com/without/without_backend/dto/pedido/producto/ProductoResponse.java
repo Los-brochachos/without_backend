@@ -10,5 +10,7 @@ public record ProductoResponse(
     String tipoGas,
     String unidadMedida,
     BigDecimal precioUnitario,
-    Estado estado
+    Estado estado,
+    /** Ruta de la foto en WebP (GET /api/v1/imagenes/{id}) o null si el producto no tiene foto. */
+    String imagenUrl
 ) {}

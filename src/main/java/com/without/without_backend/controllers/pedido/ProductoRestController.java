@@ -1,5 +1,14 @@
 package com.without.without_backend.controllers.pedido;
 
+import com.without.without_backend.dto.pedido.producto.ProductoPublicoResponse;
+
+import com.without.without_backend.dto.comun.PaginaResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import org.springframework.web.bind.annotation.RequestParam;
+
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 
@@ -88,5 +97,34 @@ public class ProductoRestController {
         productoService.eliminarProducto(id);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Listar productos paginados (todos)", description = "Roles: ADMIN, ANALISTA. q busca en nombre, tipo de gas y unidad de medida.")
+    @ApiResponse(responseCode = "400", description = "pagina < 0 o tamanio fuera de 1..50", content = @Content)
+    @GetMapping("/paginado")
+    public ResponseEntity<PaginaResponse<ProductoResponse>> listarPaginado(
+            @Parameter(description = "Número de página, empieza en 0", example = "0") @RequestParam(defaultValue = "0") int pagina,
+            @Parameter(description = "Registros por página (1 a 50)", example = "10") @RequestParam(defaultValue = "10") int tamanio,
+            @Parameter(description = "Texto a buscar, sin distinguir mayúsculas ni tildes (opcional)") @RequestParam(required = false) String q,
+            @Parameter(description = "Filtrar por estado: ACTIVO o INACTIVO (opcional)") @RequestParam(required = false) String estado) {
+        return ResponseEntity.ok(productoService.listarPaginado(false, pagina, tamanio, q, estado));
+    }
+
+    @Operation(summary = "Listar productos activos paginados", description = "Roles: ADMIN, ANALISTA, PROGRAMADOR, CLIENTE. q busca en nombre, tipo de gas y unidad de medida.")
+    @ApiResponse(responseCode = "400", description = "pagina < 0 o tamanio fuera de 1..50", content = @Content)
+    @GetMapping("/activos/paginado")
+    public ResponseEntity<PaginaResponse<ProductoResponse>> listarActivosPaginado(
+            @Parameter(description = "Número de página, empieza en 0", example = "0") @RequestParam(defaultValue = "0") int pagina,
+            @Parameter(description = "Registros por página (1 a 50)", example = "10") @RequestParam(defaultValue = "10") int tamanio,
+            @Parameter(description = "Texto a buscar, sin distinguir mayúsculas ni tildes (opcional)") @RequestParam(required = false) String q) {
+        return ResponseEntity.ok(productoService.listarPaginado(true, pagina, tamanio, q, null));
+    }
+
+    @Operation(summary = "Catálogo público de productos",
+        description = "Público (sin sesión): lo usa la página Productos del sitio. Solo productos activos y SIN precio.")
+    @io.swagger.v3.oas.annotations.security.SecurityRequirements
+    @GetMapping("/publicos")
+    public ResponseEntity<List<ProductoPublicoResponse>> catalogoPublico() {
+        return ResponseEntity.ok(productoService.catalogoPublico());
     }
 }

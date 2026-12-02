@@ -49,6 +49,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
     }
 
+    /** Archivo mayor a spring.servlet.multipart.max-file-size (fotos): mismo formato de error que el resto, con 413. */
+    @Override
+    protected ResponseEntity<Object> handleMaxUploadSizeExceededException(
+            org.springframework.web.multipart.MaxUploadSizeExceededException ex,
+            HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        Map<String, Object> response = new HashMap<>();
+        response.put("timestamp", LocalDateTime.now());
+        response.put("status", 413);
+        response.put("error", "Payload Too Large");
+        response.put("message", "La imagen supera los 5 MB permitidos.");
+        return new ResponseEntity<>(response, HttpStatus.CONTENT_TOO_LARGE);
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Object> handleIllegalArgumentException(
             IllegalArgumentException ex) {

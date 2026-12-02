@@ -15,8 +15,8 @@ import io.swagger.v3.oas.models.servers.Server;
 
 /**
  * Documentación OpenAPI 3 de la API WITHOUT.
- * - Swagger UI:  http://localhost:8080/swagger-ui.html
- * - JSON:        http://localhost:8080/v3/api-docs
+ * - Swagger UI:  /swagger-ui.html  (local: http://localhost:8080, producción: https://without-backend.onrender.com)
+ * - JSON:        /v3/api-docs
  */
 @Configuration
 public class OpenApiConfig {
@@ -36,7 +36,7 @@ public class OpenApiConfig {
         4. Ya puedes probar los endpoints protegidos según tu rol.
 
         ### Roles
-        `ADMIN`, `ANALISTA`, `PROGRAMADOR`, `CONDUCTOR`, `TECNICO`, `CLIENTE`.
+        `SUPERADMIN` (todos los permisos), `ADMIN`, `ANALISTA`, `PROGRAMADOR`, `CONDUCTOR`, `TECNICO`, `CLIENTE`.
         Cada operación indica en su descripción qué roles pueden usarla.
 
         ### Códigos de error comunes
@@ -55,7 +55,7 @@ public class OpenApiConfig {
                 .title("WITHOUT API")
                 .version("v1")
                 .description(DESCRIPCION))
-            .servers(List.of(new Server().url("http://localhost:8080").description("Desarrollo local")))
+            .servers(List.of(new Server().url("/").description("Servidor actual (local o Render)")))
             // Todas las operaciones requieren JWT salvo las marcadas como públicas.
             .addSecurityItem(new SecurityRequirement().addList(BEARER))
             .components(new Components().addSecuritySchemes(BEARER, new SecurityScheme()

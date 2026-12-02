@@ -16,6 +16,8 @@ import com.without.without_backend.repositories.cisterna.FallaRepository;
 import com.without.without_backend.repositories.cisterna.HistorialMantenimientoRepository;
 
 import jakarta.transaction.Transactional;
+import com.without.without_backend.dto.comun.PaginaResponse;
+import com.without.without_backend.utils.Paginador;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -88,5 +90,12 @@ public class HistorialMantenimientoService {
                 repository.save(historial);
 
         return mapper.toDto(guardado);
+    }
+
+    /** Historial de mantenimiento paginado. q busca en N.º, cisterna, descripción, resultado y observaciones. */
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public PaginaResponse<HistorialMantenimientoResponse> listarPaginado(int pagina, int tamanio, String q) {
+        return Paginador.paginar(listar(), pagina, tamanio, h ->
+            Paginador.coincide(q, h.idHistorial(), h.idCisterna(), h.descripcion(), h.resultado(), h.observaciones()));
     }
 }

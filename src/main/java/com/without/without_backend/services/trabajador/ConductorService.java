@@ -22,6 +22,8 @@ import com.without.without_backend.repositories.usuario.UsuarioRepository;
 import com.without.without_backend.utils.Estado;
 import com.without.without_backend.utils.RolesEnum;
 
+import com.without.without_backend.dto.comun.PaginaResponse;
+import com.without.without_backend.utils.Paginador;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -368,4 +370,11 @@ public class ConductorService {
 
         return conductorMapper.toResponse(conductor);
         }
+
+    /** Conductores activos paginados. q busca en nombre completo, DNI, correo, licencia y categoría. */
+    @Transactional(readOnly = true)
+    public PaginaResponse<ConductorResponse> listarActivosPaginado(int pagina, int tamanio, String q) {
+        return Paginador.paginar(listarActivos(), pagina, tamanio, c ->
+            Paginador.coincide(q, c.nombres() + " " + c.apellidos(), c.dni(), c.correo(), c.licenciaConducir(), c.categoriaLicencia()));
+    }
 }
