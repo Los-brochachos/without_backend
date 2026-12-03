@@ -23,6 +23,7 @@ import com.without.without_backend.utils.Estado;
 import com.without.without_backend.utils.RolesEnum;
 
 import com.without.without_backend.dto.comun.PaginaResponse;
+import com.without.without_backend.utils.Filtros;
 import com.without.without_backend.utils.Paginador;
 import lombok.RequiredArgsConstructor;
 
@@ -374,7 +375,8 @@ public class ConductorService {
     /** Conductores activos paginados. q busca en nombre completo, DNI, correo, licencia y categoría. */
     @Transactional(readOnly = true)
     public PaginaResponse<ConductorResponse> listarActivosPaginado(int pagina, int tamanio, String q) {
-        return Paginador.paginar(listarActivos(), pagina, tamanio, c ->
-            Paginador.coincide(q, c.nombres() + " " + c.apellidos(), c.dni(), c.correo(), c.licenciaConducir(), c.categoriaLicencia()));
+        return Paginador.paginar(conductorRepository, pagina, tamanio, org.springframework.data.domain.Sort.by("idTrabajador"), conductorMapper::toResponse,
+            List.of(Filtros.sinSuperadmin("trabajador.usuario.rol"), Filtros.igual("trabajador.estado", "ACTIVO"),
+                Filtros.texto(q, "trabajador.nombres+trabajador.apellidos", "trabajador.dni", "trabajador.usuario.correo", "licenciaConducir", "categoriaLicencia")));
     }
 }

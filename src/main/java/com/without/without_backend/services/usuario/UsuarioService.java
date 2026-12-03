@@ -19,6 +19,7 @@ import com.without.without_backend.repositories.TokenRepository;
 import com.without.without_backend.utils.Estado;
 
 import com.without.without_backend.dto.comun.PaginaResponse;
+import com.without.without_backend.utils.Filtros;
 import com.without.without_backend.utils.Paginador;
 import lombok.RequiredArgsConstructor;
 
@@ -124,7 +125,7 @@ public class UsuarioService implements UserDetailsService {
     /** ADMIN/ANALISTA: cuentas paginadas. q busca en N.º y correo; filtros opcionales de estado y rol. */
     @Transactional(readOnly = true)
     public PaginaResponse<UsuarioResponse> listarPaginado(int pagina, int tamanio, String q, String estado, String rol) {
-        return Paginador.paginar(findAll(), pagina, tamanio, u -> Paginador.mismoValor(estado, u.estado())
-            && Paginador.mismoValor(rol, u.rol()) && Paginador.coincide(q, u.idUsuario(), u.correo()));
+        return Paginador.paginar(repository, pagina, tamanio, org.springframework.data.domain.Sort.by("idUsuario"), mapper::toResponse,
+            List.of(Filtros.igual("estado", estado), Filtros.igual("rol", rol), Filtros.texto(q, "idUsuario", "correo")));
     }
 }

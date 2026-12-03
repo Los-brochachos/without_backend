@@ -16,6 +16,7 @@ import com.without.without_backend.utils.Estado;
 
 import jakarta.transaction.Transactional;
 import com.without.without_backend.dto.comun.PaginaResponse;
+import com.without.without_backend.utils.Filtros;
 import com.without.without_backend.utils.Paginador;
 import lombok.RequiredArgsConstructor;
 
@@ -179,7 +180,7 @@ public class CisternaService {
     /** Cisternas paginadas (todas o solo activas). q busca en N.º, nombre y placa. */
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public PaginaResponse<CisternaResponse> listarPaginado(boolean soloActivas, int pagina, int tamanio, String q, String estado) {
-        return Paginador.paginar(soloActivas ? listarActivas() : listar(), pagina, tamanio, c -> Paginador.mismoValor(estado, c.estado())
-            && Paginador.coincide(q, c.idCisterna(), c.nombre(), c.placa()));
+        return Paginador.paginar(repository, pagina, tamanio, org.springframework.data.domain.Sort.by("idCisterna"), mapper::toDto,
+            List.of(Filtros.igual("estado", soloActivas ? "ACTIVO" : estado), Filtros.texto(q, "idCisterna", "nombre", "placa")));
     }
 }

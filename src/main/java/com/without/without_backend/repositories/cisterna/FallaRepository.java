@@ -7,7 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.without.without_backend.entities.cisterna.Falla;
 
-public interface FallaRepository extends JpaRepository<Falla, Integer>{
+public interface FallaRepository extends JpaRepository<Falla, Integer>, com.without.without_backend.repositories.ListadoPaginable<Falla>{
    @EntityGraph(attributePaths = {"cisterna", "tecnico"})
     List<Falla> findByCisterna_IdCisterna(Integer idCisterna);
 
@@ -18,4 +18,9 @@ public interface FallaRepository extends JpaRepository<Falla, Integer>{
     /** Analítica: fallas reportadas en el rango. */
     @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"cisterna", "tecnico", "tecnico.trabajador"})
     List<Falla> findByFechaHoraGreaterThanEqualAndFechaHoraLessThan(java.time.LocalDateTime desde, java.time.LocalDateTime hasta);
+
+    /** Listado paginado: carga las relaciones en la misma consulta. */
+    @Override
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"cisterna", "tecnico"})
+    org.springframework.data.domain.Page<Falla> findAll(org.springframework.data.jpa.domain.Specification<Falla> filtro, org.springframework.data.domain.Pageable pagina);
 }

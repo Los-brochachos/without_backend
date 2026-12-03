@@ -37,7 +37,7 @@ import jakarta.servlet.http.Cookie;
 @TestPropertySource(properties = "application.auth.cookie-secure=true")
 class AuthSecurityTest {
     @Configuration @EnableWebMvc
-    @Import({SecurityConfig.class, AuthRestController.class, JwtAuthFilter.class})
+    @Import({SecurityConfig.class, AuthRestController.class, JwtAuthFilter.class, com.without.without_backend.services.auth.IntentosLogin.class})
     static class Config {
         @Bean AuthService authService() { return mock(AuthService.class); }
         @Bean JwtService jwtService() { return mock(JwtService.class); }
@@ -53,6 +53,17 @@ class AuthSecurityTest {
     @BeforeEach void setup() {
         reset(auth, jwt);
         mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+    }
+
+    @Test void alSextoIntentoFallidoResponde429SinConsultarCredenciales() throws Exception {
+        var csrf = csrf();
+        when(auth.authenticate(any())).thenThrow(new org.springframework.security.authentication.BadCredentialsException("x"));
+        for (int i = 1; i <= 6; i++) {
+            mvc.perform(post("/auth/login").cookie(csrf.cookie()).header(csrf.header(), csrf.value())
+                .contentType("application/json").content("{\"correo\":\"fuerza@bruta.test\",\"contraseña\":\"mala\"}"))
+                .andExpect(status().is(i <= 5 ? 401 : 429));
+        }
+        org.mockito.Mockito.verify(auth, org.mockito.Mockito.times(5)).authenticate(any());
     }
 
     @Test void loginSinCsrfSeRechaza() throws Exception {

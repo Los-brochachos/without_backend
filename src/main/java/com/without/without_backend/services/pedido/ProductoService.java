@@ -17,6 +17,7 @@ import com.without.without_backend.repositories.pedido.ProductoRepository;
 import com.without.without_backend.utils.Estado;
 
 import com.without.without_backend.dto.comun.PaginaResponse;
+import com.without.without_backend.utils.Filtros;
 import com.without.without_backend.utils.Paginador;
 import lombok.RequiredArgsConstructor;
 
@@ -142,8 +143,8 @@ public class ProductoService {
     /** Catálogo paginado (todos o solo activos). q busca en nombre, tipo de gas y unidad de medida. */
     @Transactional(readOnly = true)
     public PaginaResponse<ProductoResponse> listarPaginado(boolean soloActivos, int pagina, int tamanio, String q, String estado) {
-        return Paginador.paginar(soloActivos ? listarActivos() : listarTodos(), pagina, tamanio, p -> Paginador.mismoValor(estado, p.estado())
-            && Paginador.coincide(q, p.nombre(), p.tipoGas(), p.unidadMedida()));
+        return Paginador.paginar(productoRepository, pagina, tamanio, org.springframework.data.domain.Sort.by("idProducto"), productoMapper::toResponse,
+            List.of(Filtros.igual("estado", soloActivos ? "ACTIVO" : estado), Filtros.texto(q, "nombre", "tipoGas", "unidadMedida")));
     }
 
     /** Página pública de Productos: solo activos, sin precio. */

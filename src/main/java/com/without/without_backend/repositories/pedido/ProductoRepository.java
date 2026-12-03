@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.without.without_backend.entities.pedido.Producto;
 import com.without.without_backend.utils.Estado;
 
-public interface ProductoRepository extends JpaRepository<Producto, Integer> {
+public interface ProductoRepository extends JpaRepository<Producto, Integer>, com.without.without_backend.repositories.ListadoPaginable<Producto> {
 
     List<Producto> findByEstado(Estado estado);
 

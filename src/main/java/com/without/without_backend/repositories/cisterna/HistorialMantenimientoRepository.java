@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.without.without_backend.entities.cisterna.HistorialMantenimiento;
 
-public interface HistorialMantenimientoRepository extends JpaRepository<HistorialMantenimiento, Integer> {
+public interface HistorialMantenimientoRepository extends JpaRepository<HistorialMantenimiento, Integer>, com.without.without_backend.repositories.ListadoPaginable<HistorialMantenimiento> {
 
     @EntityGraph(attributePaths = {
             "falla",
@@ -56,4 +56,9 @@ public interface HistorialMantenimientoRepository extends JpaRepository<Historia
     /** Analítica: mantenimientos de las fallas reportadas en el rango. */
     @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"falla", "falla.cisterna"})
     List<HistorialMantenimiento> findByFalla_FechaHoraGreaterThanEqualAndFalla_FechaHoraLessThan(java.time.LocalDateTime desde, java.time.LocalDateTime hasta);
+
+    /** Listado paginado: carga las relaciones en la misma consulta. */
+    @Override
+    @org.springframework.data.jpa.repository.EntityGraph(attributePaths = {"falla", "falla.cisterna", "falla.tecnico"})
+    org.springframework.data.domain.Page<HistorialMantenimiento> findAll(org.springframework.data.jpa.domain.Specification<HistorialMantenimiento> filtro, org.springframework.data.domain.Pageable pagina);
 }

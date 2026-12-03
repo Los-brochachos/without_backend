@@ -22,6 +22,7 @@ import com.without.without_backend.config.JwtConfig;
 import com.without.without_backend.services.AuthService;
 import com.without.without_backend.utils.auth.AuthRequest;
 import com.without.without_backend.utils.auth.AuthResponse;
+import com.without.without_backend.services.auth.IntentosLogin;
 import com.without.without_backend.utils.auth.AuthTokens;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -33,6 +34,7 @@ import lombok.RequiredArgsConstructor;
 public class AuthRestController {
   private final AuthService authService;
   private final JwtConfig jwtConfig;
+  private final IntentosLogin intentos;
   @Value("${application.auth.cookie-secure:true}") private boolean cookieSecure;
   @Value("${application.auth.cookie-same-site:Strict}") private String sameSite;
 
@@ -62,11 +64,22 @@ public class AuthRestController {
   @ApiResponse(responseCode = "401", description = "Credenciales inválidas o usuario inactivo",
       content = @Content(examples = @ExampleObject("{\"message\":\"Credenciales invalidas\"}")))
   @ApiResponse(responseCode = "403", description = "Falta o es inválido el token CSRF", content = @Content)
+  @ApiResponse(responseCode = "429", description = "Demasiados intentos fallidos: esperar lo que indica Retry-After (segundos)", content = @Content)
   @PostMapping("/login")
-  public ResponseEntity<?> authenticate(@Valid @RequestBody AuthRequest request) {
+  public ResponseEntity<?> authenticate(@Valid @RequestBody AuthRequest request,
+      @Parameter(hidden = true) jakarta.servlet.http.HttpServletRequest http) {
+    String ip = http.getRemoteAddr();
+    long espera = intentos.segundosBloqueo(request.correo(), ip);
+    if (espera > 0) {
+      return ResponseEntity.status(429).header(HttpHeaders.CACHE_CONTROL, "no-store").header(HttpHeaders.RETRY_AFTER, String.valueOf(espera))
+          .body(Map.of("message", "Demasiados intentos fallidos. Vuelve a intentarlo en " + (espera + 59) / 60 + " min."));
+    }
     try {
-      return authenticated(authService.authenticate(request));
+      AuthTokens tokens = authService.authenticate(request);
+      intentos.exito(request.correo(), ip);
+      return authenticated(tokens);
     } catch (AuthenticationException ex) {
+      intentos.fallo(request.correo(), ip);
       return ResponseEntity.status(401).header(HttpHeaders.CACHE_CONTROL, "no-store")
           .body(Map.of("message", "Credenciales invalidas"));
     }

@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import com.without.without_backend.entities.cisterna.Cisterna;
 import com.without.without_backend.utils.Estado;
 
-public interface CisternaRepository extends JpaRepository<Cisterna, Integer> {
+public interface CisternaRepository extends JpaRepository<Cisterna, Integer>, com.without.without_backend.repositories.ListadoPaginable<Cisterna> {
     Optional<Cisterna> findByPlaca(String placa);
     Optional<Cisterna> findByNombre(String nombre);
 

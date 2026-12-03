@@ -21,6 +21,7 @@ import com.without.without_backend.utils.Estado;
 import com.without.without_backend.utils.RolesEnum;
 
 import com.without.without_backend.dto.comun.PaginaResponse;
+import com.without.without_backend.utils.Filtros;
 import com.without.without_backend.utils.Paginador;
 import lombok.RequiredArgsConstructor;
 
@@ -202,9 +203,8 @@ public class TrabajadorService {
     /** Personal paginado, más recientes primero. q busca en nombres, apellidos, DNI y correo; filtros de estado y rol. */
     @Transactional(readOnly = true)
     public PaginaResponse<TrabajadorResponse> listarPaginado(int pagina, int tamanio, String q, String estado, String rol) {
-        List<TrabajadorResponse> ordenados = listarTodos().stream()
-            .sorted(java.util.Comparator.comparing(TrabajadorResponse::idTrabajador).reversed()).toList();
-        return Paginador.paginar(ordenados, pagina, tamanio, t -> Paginador.mismoValor(estado, t.estado())
-            && Paginador.mismoValor(rol, t.rol()) && Paginador.coincide(q, t.nombres() + " " + t.apellidos(), t.dni(), t.correo()));
+        return Paginador.paginar(trabajadorRepository, pagina, tamanio, org.springframework.data.domain.Sort.by("idTrabajador").descending(), trabajadorMapper::toResponse,
+            List.of(Filtros.sinSuperadmin("usuario.rol"), Filtros.igual("estado", estado), Filtros.igual("usuario.rol", rol),
+                Filtros.texto(q, "nombres+apellidos", "dni", "usuario.correo")));
     }
 }

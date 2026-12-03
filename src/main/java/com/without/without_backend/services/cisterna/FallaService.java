@@ -24,6 +24,7 @@ import com.without.without_backend.utils.cisterna.EstadoFalla;
 
 import jakarta.transaction.Transactional;
 import com.without.without_backend.dto.comun.PaginaResponse;
+import com.without.without_backend.utils.Filtros;
 import com.without.without_backend.utils.Paginador;
 import lombok.RequiredArgsConstructor;
 
@@ -133,8 +134,8 @@ public class FallaService {
     /** Fallas paginadas. q busca en N.º de falla, N.º de cisterna y descripción. */
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public PaginaResponse<FallaResponse> listarPaginado(int pagina, int tamanio, String q, String estado) {
-        return Paginador.paginar(listar(), pagina, tamanio, f -> Paginador.mismoValor(estado, f.estado())
-            && Paginador.coincide(q, f.idFalla(), f.idCisterna(), f.descripcion()));
+        return Paginador.paginar(repository, pagina, tamanio, org.springframework.data.domain.Sort.by("idFalla"), mapper::toDto,
+            List.of(Filtros.igual("estado", estado), Filtros.texto(q, "idFalla", "cisterna.idCisterna", "descripcion")));
     }
 
     /** Cantidad de fallas por estado (tarjetas de resumen del listado), con todos los estados aunque tengan 0. */
