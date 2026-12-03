@@ -50,7 +50,7 @@ class PedidoServiceTest {
     @BeforeEach
     void preparar() {
         service = new PedidoService(pedidos, clientes, productos, detalles, seguimientos,
-            usuarios, new PedidoMapper(), new DetallePedidoMapper(), atenciones);
+            usuarios, new PedidoMapper(), new DetallePedidoMapper(), atenciones, evento -> { });
     }
 
     @Test

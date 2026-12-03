@@ -18,7 +18,7 @@ class AtencionConductorTest {
     @org.junit.jupiter.api.BeforeEach void conductorAutenticado() {
         when(conductores.bloquearPorCorreo(correo)).thenReturn(Optional.of(com.without.without_backend.entities.trabajador.Conductor.builder().idTrabajador(4).build()));
     }
-    private final AtencionService service = new AtencionService(repository, mock(com.without.without_backend.repositories.pedido.PedidoRepository.class), conductores, null, null, new AtencionMapper(), seguimientos);
+    private final AtencionService service = new AtencionService(repository, mock(com.without.without_backend.repositories.pedido.PedidoRepository.class), conductores, null, null, new AtencionMapper(), seguimientos, evento -> { });
     private final String correo = "conductor@ejemplo.com";
     private Atencion preparar(EstadoAtencion estado) {
         var pedido = com.without.without_backend.entities.pedido.Pedido.builder().idPedido(1)

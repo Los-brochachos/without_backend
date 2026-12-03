@@ -1,5 +1,7 @@
 package com.without.without_backend.services.atencion;
 
+import com.without.without_backend.services.notificacion.Notificar;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -43,6 +45,7 @@ public class AtencionService {
         private final ProgramadorRepository programadorRepository;
         private final AtencionMapper mapper;
         private final SeguimientoPedidoRepository seguimientos;
+        private final org.springframework.context.ApplicationEventPublisher eventos;
 
         @org.springframework.transaction.annotation.Transactional(readOnly = true)
         public List<AtencionResponse> listarAsignadas(String correo) {
@@ -177,6 +180,8 @@ public class AtencionService {
                 actualizarPedido(pedido, EstadoPedido.EN_PREPARACION,
                         "Atención programada: conductor, cisterna y horario asignados");
 
+                eventos.publishEvent(Notificar.atencionAsignada(guardada));
+                eventos.publishEvent(Notificar.entregaProgramada(guardada, false));
                 return mapper.toDto(guardada);
         }
 
@@ -216,11 +221,17 @@ public class AtencionService {
                         .anyMatch(a -> !id.equals(a.getIdAtencion()) && seCruza(a, intervalo))) {
                         throw new IllegalArgumentException("El conductor no está disponible en ese horario");
                 }
+                Conductor anterior = atencion.getConductor();
+                boolean cambiaConductor = anterior == null || !java.util.Objects.equals(anterior.getIdTrabajador(), conductor.getIdTrabajador());
+                boolean cambiaHora = !java.util.Objects.equals(atencion.getFechaInicioProgramada(), request.fechaInicioProgramada());
                 atencion.setConductor(conductor);
                 atencion.setCisterna(cisterna);
                 atencion.setFechaInicioProgramada(request.fechaInicioProgramada());
                 atencion.setFechaFinProgramada(request.fechaFinProgramada());
                 atencion.setObservaciones(request.observaciones());
+                eventos.publishEvent(cambiaConductor ? Notificar.atencionAsignada(atencion) : Notificar.atencionReprogramada(atencion));
+                if (cambiaConductor) eventos.publishEvent(Notificar.atencionRetirada(atencion, anterior));
+                if (cambiaHora) eventos.publishEvent(Notificar.entregaProgramada(atencion, true));
                 return mapper.toDto(repository.save(atencion));
         }
 
@@ -254,6 +265,7 @@ public class AtencionService {
                 actualizarPedido(atencion.getPedido(), EstadoPedido.DESPACHADO,
                         "El conductor inició el recorrido");
 
+                eventos.publishEvent(Notificar.pedidoCambioEstado(atencion.getPedido(), EstadoPedido.DESPACHADO));
                 return mapper.toDto(actualizada);
         }
 
@@ -277,6 +289,8 @@ public class AtencionService {
         actualizarPedido(atencion.getPedido(), EstadoPedido.ENTREGADO,
                 "El conductor confirmó la entrega");
 
+                eventos.publishEvent(Notificar.pedidoCambioEstado(atencion.getPedido(), EstadoPedido.ENTREGADO));
+                eventos.publishEvent(Notificar.atencionFinalizada(atencion));
         return mapper.toDto(actualizada);
     }
 
@@ -320,6 +334,8 @@ public class AtencionService {
                 actualizarPedido(atencion.getPedido(), EstadoPedido.RECIBIDO,
                         request.observaciones().strip());
 
+                eventos.publishEvent(Notificar.atencionCancelada(atencion));
+                eventos.publishEvent(Notificar.pedidoCambioEstado(atencion.getPedido(), EstadoPedido.RECIBIDO));
                 return mapper.toDto(actualizada);
         }
 

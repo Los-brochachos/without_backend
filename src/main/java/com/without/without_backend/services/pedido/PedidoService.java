@@ -1,5 +1,7 @@
 package com.without.without_backend.services.pedido;
 
+import com.without.without_backend.services.notificacion.Notificar;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -52,6 +54,7 @@ public class PedidoService {
         private final PedidoMapper pedidoMapper;
         private final DetallePedidoMapper detallePedidoMapper;
         private final com.without.without_backend.repositories.atencion.AtencionRepository atenciones;
+        private final org.springframework.context.ApplicationEventPublisher eventos;
 
         @Transactional(readOnly = true)
         public List<PedidoResponse> listar() {
@@ -203,6 +206,7 @@ public class PedidoService {
 
                 seguimientoRepository.save(seguimiento);
 
+                eventos.publishEvent(Notificar.pedidoNuevo(pedido));
                 return pedidoMapper.toResponse(pedido);
         }
 
@@ -286,6 +290,7 @@ public class PedidoService {
 
                 seguimientoRepository.save(seguimiento);
 
+                eventos.publishEvent(Notificar.pedidoCambioEstado(pedido, request.estado()));
                 return pedidoMapper.toResponse(pedido);
         }
 
@@ -338,6 +343,7 @@ public class PedidoService {
 
                 seguimientoRepository.save(seguimiento);
 
+                eventos.publishEvent(Notificar.pedidoCanceladoPorCliente(pedido));
                 return pedidoMapper.toResponse(pedido);
         }
 
@@ -374,6 +380,7 @@ public class PedidoService {
 
                 seguimientoRepository.save(seguimiento);
 
+                eventos.publishEvent(Notificar.pedidoCambioEstado(pedido, EstadoPedido.CANCELADO));
                 return pedidoMapper.toResponse(pedido);
         }
         private void cancelarAtencionesPendientes(Pedido pedido, String observacion) {
@@ -388,6 +395,7 @@ public class PedidoService {
                                 atencion.setObservaciones(observacion == null || observacion.isBlank()
                                         ? "Cancelada por cancelación del pedido" : observacion.strip());
                                 atenciones.save(atencion);
+                                eventos.publishEvent(Notificar.atencionCancelada(atencion));
                         }
                 }
         }

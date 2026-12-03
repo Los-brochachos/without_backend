@@ -1,5 +1,7 @@
 package com.without.without_backend.services.atencion;
 
+import com.without.without_backend.services.notificacion.Notificar;
+
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -30,6 +32,7 @@ public class AlertaService {
     private final AtencionRepository atencionRepository;
     private final ConductorRepository conductorRepository;
     private final AlertaMapper mapper;
+    private final org.springframework.context.ApplicationEventPublisher eventos;
 
     @Transactional
     public AlertaResponse crear(
@@ -73,6 +76,7 @@ public class AlertaService {
 
         Alerta guardada = repository.save(alerta);
 
+        eventos.publishEvent(Notificar.alertaNueva(guardada));
         return mapper.toDto(guardada);
     }
 
@@ -183,6 +187,7 @@ public class AlertaService {
         }
 
         alerta.setEstado(EstadoAlerta.REVISADA);
+        eventos.publishEvent(Notificar.alertaActualizada(alerta, false));
 
         return mapper.toDto(repository.save(alerta));
     }
@@ -203,6 +208,7 @@ public class AlertaService {
         }
 
         alerta.setEstado(EstadoAlerta.ATENDIDA);
+        eventos.publishEvent(Notificar.alertaActualizada(alerta, true));
 
         return mapper.toDto(repository.save(alerta));
     }

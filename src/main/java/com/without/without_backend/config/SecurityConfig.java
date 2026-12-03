@@ -94,6 +94,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/api/v1/usuarios/me/foto").authenticated()
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/usuarios/me/foto").authenticated()
 
+                // NOTIFICACIONES: cada usuario solo las suyas (el correo sale del JWT)
+                .requestMatchers("/api/v1/notificaciones/**").authenticated()
+
                 // ANALITICA (solo lectura de indicadores)
                 .requestMatchers(HttpMethod.GET, "/api/v1/analitica/**").hasAnyRole("ADMIN", "ANALISTA")
 

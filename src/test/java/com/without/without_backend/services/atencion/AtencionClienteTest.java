@@ -17,7 +17,7 @@ class AtencionClienteTest {
             .pedido(Pedido.builder().idPedido(3).build()).build();
         when(repository.findByPedido_Cliente_Usuario_Correo("cliente@without.example"))
             .thenReturn(List.of(atencion));
-        var service = new AtencionService(repository, null, null, null, null, new AtencionMapper(), null);
+        var service = new AtencionService(repository, null, null, null, null, new AtencionMapper(), null, evento -> { });
         var resultado = service.listarMisAtenciones("cliente@without.example");
         assertEquals(1, resultado.size());
         assertEquals(7, resultado.getFirst().idAtencion());
@@ -29,7 +29,7 @@ class AtencionClienteTest {
     @Test void clienteSinAtencionesRecibeListaVacia() {
         var repository = mock(AtencionRepository.class);
         when(repository.findByPedido_Cliente_Usuario_Correo("otro@without.example")).thenReturn(List.of());
-        var service = new AtencionService(repository, null, null, null, null, new AtencionMapper(), null);
+        var service = new AtencionService(repository, null, null, null, null, new AtencionMapper(), null, evento -> { });
         assertTrue(service.listarMisAtenciones("otro@without.example").isEmpty());
         verify(repository, never()).findAll();
     }

@@ -12,5 +12,6 @@ public interface UsuarioRepository extends JpaRepository<Usuario,Integer>{
 
     /** Para garantizar que exista un solo SUPERADMIN. */
     boolean existsByRol(RolesEnum rol);
-    
+
+    java.util.List<Usuario> findByRolIn(java.util.Collection<com.without.without_backend.utils.RolesEnum> roles);
 }

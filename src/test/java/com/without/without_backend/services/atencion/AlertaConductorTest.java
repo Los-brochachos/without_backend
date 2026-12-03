@@ -38,7 +38,7 @@ class AlertaConductorTest {
     Conductor yo, otro;
 
     @BeforeEach void preparar() {
-        service = new AlertaService(alertas, atenciones, conductores, new AlertaMapper());
+        service = new AlertaService(alertas, atenciones, conductores, new AlertaMapper(), evento -> { });
         yo = Conductor.builder().idTrabajador(3).build();
         otro = Conductor.builder().idTrabajador(9).build();
     }

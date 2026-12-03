@@ -31,7 +31,7 @@ class ProgramarAtencionTest {
     private final CisternaRepository cisternas = mock(CisternaRepository.class);
     private final ProgramadorRepository programadores = mock(ProgramadorRepository.class);
     private final com.without.without_backend.repositories.pedido.SeguimientoPedidoRepository seguimientos = mock(com.without.without_backend.repositories.pedido.SeguimientoPedidoRepository.class);
-    private final AtencionService service = new AtencionService(repository, pedidos, conductores, cisternas, programadores, new AtencionMapper(), seguimientos);
+    private final AtencionService service = new AtencionService(repository, pedidos, conductores, cisternas, programadores, new AtencionMapper(), seguimientos, evento -> { });
     private final LocalDateTime inicio = LocalDateTime.of(2027, 1, 10, 10, 0);
     private final Pedido pedido = Pedido.builder().idPedido(1).estado(EstadoPedido.RECIBIDO).build();
     private AtencionRequest request(LocalDateTime fin) { return new AtencionRequest(1, 2, 3, inicio, fin, null); }

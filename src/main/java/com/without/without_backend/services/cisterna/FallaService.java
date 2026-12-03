@@ -1,5 +1,7 @@
 package com.without.without_backend.services.cisterna;
 
+import com.without.without_backend.services.notificacion.Notificar;
+
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -35,6 +37,7 @@ public class FallaService {
     private final UsuarioRepository usuarioRepository;
     private final FallaMapper mapper;
     private final HistorialMantenimientoRepository historialRepository;
+    private final org.springframework.context.ApplicationEventPublisher eventos;
 
     public List<FallaResponse> listar() {
         return repository.findAll()
@@ -87,6 +90,7 @@ public class FallaService {
 
         Falla guardada = repository.save(falla);
 
+        eventos.publishEvent(Notificar.fallaNueva(guardada));
         return mapper.toDto(guardada);
     }
 
@@ -122,6 +126,7 @@ public class FallaService {
 
         Falla actualizada = repository.save(falla);
 
+        if (nuevoEstado == EstadoFalla.RESUELTA) eventos.publishEvent(Notificar.fallaResuelta(actualizada));
         return mapper.toDto(actualizada);
     }
 

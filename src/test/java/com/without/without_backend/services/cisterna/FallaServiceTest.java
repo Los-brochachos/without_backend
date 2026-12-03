@@ -43,7 +43,7 @@ class FallaServiceTest {
     @BeforeEach
     void prepararServicio() {
         service = new FallaService(repository, cisternaRepository, tecnicoRepository,
-            usuarioRepository, new FallaMapper(), historialRepository);
+            usuarioRepository, new FallaMapper(), historialRepository, evento -> { });
     }
 
     @Test

@@ -16,7 +16,7 @@ class CancelarAtencionTest {
     private final AtencionRepository repository = mock(AtencionRepository.class);
     private final com.without.without_backend.repositories.pedido.PedidoRepository pedidos = mock(com.without.without_backend.repositories.pedido.PedidoRepository.class);
     private final com.without.without_backend.repositories.pedido.SeguimientoPedidoRepository seguimientos = mock(com.without.without_backend.repositories.pedido.SeguimientoPedidoRepository.class);
-    private final AtencionService service = new AtencionService(repository, pedidos, null, null, null, new AtencionMapper(), seguimientos);
+    private final AtencionService service = new AtencionService(repository, pedidos, null, null, null, new AtencionMapper(), seguimientos, evento -> { });
     private final CancelarAtencionRequest request = new CancelarAtencionRequest("Solicitud del cliente");
     @Test void cancelaYGuardaMotivoSinEliminarPedido() {
         var atencion = Atencion.builder().idAtencion(8).pedido(Pedido.builder().idPedido(11).estado(com.without.without_backend.utils.pedido.EstadoPedido.EN_PREPARACION).build()).estado(EstadoAtencion.PROGRAMADA).build();
